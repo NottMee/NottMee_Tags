@@ -6,7 +6,7 @@ on:
     paths:
       - ".github/workflows/build-windows.yml"
       - "source_bundle.zip.b64"
-      - "patches/menu-icons.patch"
+      - "apply_menu_patch.py"
       - "assets/Hashtag.ico.b64"
 
 permissions:
@@ -29,8 +29,7 @@ jobs:
           if (!(Test-Path "project/source/build.sh")) {
             throw "Source bundle does not contain source/build.sh"
           }
-          git apply --recount --directory=project patches/menu-icons.patch
-          if ($LASTEXITCODE -ne 0) { throw "Applying menu-icons.patch failed" }
+          python apply_menu_patch.py
           $icon = [Convert]::FromBase64String((Get-Content -Raw assets/Hashtag.ico.b64).Trim())
           [IO.File]::WriteAllBytes("project/NottMee_Tags.ico", $icon)
           [IO.File]::WriteAllBytes("project/source/NottMee_Tags.ico", $icon)
@@ -62,6 +61,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item project/source/out/NottMee_Tags.dll dist/
           Copy-Item project/source/out/NottMee_Tags.exe dist/
+          Copy-Item project/source/NottMee_Tags.ico dist/
           Compress-Archive -Path dist/* -DestinationPath NottMee_Tags-win-x64.zip -Force
 
       - name: Upload Windows x64 binaries
