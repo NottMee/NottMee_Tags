@@ -119,7 +119,7 @@ for old, new in [
     ("PRODUCTVERSION 0,5,0,0", "PRODUCTVERSION 0,5,2,0"),
     ('VALUE "FileVersion", "0.5.0"', 'VALUE "FileVersion", "0.5.2-dev"'),
     ('VALUE "ProductVersion", "0.5.0"', 'VALUE "ProductVersion", "0.5.2-dev"'),
-]):
+]:
     if rct.count(old) != 1:
         raise SystemExit(f"{rc}: expected exactly one version field {old!r}, found {rct.count(old)}")
     rct = rct.replace(old, new, 1)
