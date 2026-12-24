@@ -5,7 +5,7 @@ on:
   push:
     paths:
       - ".github/workflows/build-windows.yml"
-      - "source_bundle.zip"
+      - "source_bundle.zip.b64"
 
 permissions:
   contents: read
@@ -17,13 +17,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract source bundle
+      - name: Decode and extract source bundle
         shell: pwsh
         run: |
+          $encoded = (Get-Content -Raw source_bundle.zip.b64).Trim()
+          [IO.File]::WriteAllBytes("source_bundle.zip", [Convert]::FromBase64String($encoded))
           New-Item -ItemType Directory -Force -Path project | Out-Null
           Expand-Archive -LiteralPath source_bundle.zip -DestinationPath project -Force
           if (!(Test-Path "project/source/build.sh")) {
-            throw "source_bundle.zip does not contain source/build.sh"
+            throw "Source bundle does not contain source/build.sh"
           }
 
       - name: Set up MinGW-w64
