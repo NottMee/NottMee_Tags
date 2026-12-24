@@ -6,6 +6,8 @@ on:
     paths:
       - ".github/workflows/build-windows.yml"
       - "source_bundle.zip.b64"
+      - "patches/menu-icons.patch"
+      - "assets/Hashtag.ico.b64"
 
 permissions:
   contents: read
@@ -27,6 +29,10 @@ jobs:
           if (!(Test-Path "project/source/build.sh")) {
             throw "Source bundle does not contain source/build.sh"
           }
+          git apply patches/menu-icons.patch --directory=project
+          $icon = [Convert]::FromBase64String((Get-Content -Raw assets/Hashtag.ico.b64).Trim())
+          [IO.File]::WriteAllBytes("project/NottMee_Tags.ico", $icon)
+          [IO.File]::WriteAllBytes("project/source/NottMee_Tags.ico", $icon)
 
       - name: Set up MinGW-w64
         uses: msys2/setup-msys2@v2
