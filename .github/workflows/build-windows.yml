@@ -1,0 +1,67 @@
+name: Windows x64 build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/build-windows.yml"
+      - "source_bundle.zip"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract source bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path project | Out-Null
+          Expand-Archive -LiteralPath source_bundle.zip -DestinationPath project -Force
+          if (!(Test-Path "project/source/build.sh")) {
+            throw "source_bundle.zip does not contain source/build.sh"
+          }
+
+      - name: Set up MinGW-w64
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: mingw-w64-x86_64-gcc
+
+      - name: Compile DLL and EXE
+        shell: msys2 {0}
+        run: |
+          cd project/source
+          bash ./build.sh
+          test -s out/NottMee_Tags.dll
+          test -s out/NottMee_Tags.exe
+          x86_64-w64-mingw32-objdump -f out/NottMee_Tags.dll
+          x86_64-w64-mingw32-objdump -f out/NottMee_Tags.exe
+
+      - name: Package binaries and installer files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item project/source/out/NottMee_Tags.dll dist/
+          Copy-Item project/source/out/NottMee_Tags.exe dist/
+          Copy-Item project/source/NottMee_Tags.ico dist/
+          Copy-Item project/install.cmd dist/
+          Copy-Item project/uninstall.cmd dist/
+          Copy-Item project/README.txt dist/
+          Compress-Archive -Path dist/* -DestinationPath NottMee_Tags-win-x64.zip -Force
+
+      - name: Upload Windows x64 binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: NottMee_Tags-win-x64
+          path: |
+            dist/NottMee_Tags.dll
+            dist/NottMee_Tags.exe
+            NottMee_Tags-win-x64.zip
+          if-no-files-found: error
+          retention-days: 30
