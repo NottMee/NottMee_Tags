@@ -1,4 +1,3 @@
-���Զԡ�FileSystem���ṩ����ִ�� InitializeDefaultDrives ����ʧ�ܡ�
 name: Windows x64 build
 
 on:
@@ -69,4 +68,3 @@ jobs:
             --title "NottMee Tags 0.6.0-dev (build ${{ github.run_number }})" `
             --notes "Windows x64 development build. Download the EXE, DLL and ICO as separate files. Keep the ICO beside the DLL." `
             --prerelease
-

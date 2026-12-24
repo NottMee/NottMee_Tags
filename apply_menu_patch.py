@@ -1,4 +1,3 @@
-���Զԡ�FileSystem���ṩ����ִ�� InitializeDefaultDrives ����ʧ�ܡ�
 from pathlib import Path
 
 root = Path("project")
@@ -130,4 +129,3 @@ for old, new in [
     rct = rct.replace(old, new, 1)
 rc.write_text(rct, encoding="utf-8", newline="")
 print("Embedded file/product version set to 0.6.0-dev")
-
