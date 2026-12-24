@@ -38,6 +38,10 @@ jobs:
       - name: Compile DLL and EXE
         shell: msys2 {0}
         run: |
+          mkdir -p /tmp/nottmee-tools
+          printf '#!/bin/sh\nexec windres "$@"\n' > /tmp/nottmee-tools/x86_64-w64-mingw32-windres
+          chmod +x /tmp/nottmee-tools/x86_64-w64-mingw32-windres
+          export PATH="/tmp/nottmee-tools:$PATH"
           cd project/source
           bash ./build.sh
           test -s out/NottMee_Tags.dll
