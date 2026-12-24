@@ -46,8 +46,8 @@ jobs:
           bash ./build.sh
           test -s out/NottMee_Tags.dll
           test -s out/NottMee_Tags.exe
-          x86_64-w64-mingw32-objdump -f out/NottMee_Tags.dll
-          x86_64-w64-mingw32-objdump -f out/NottMee_Tags.exe
+          objdump -f out/NottMee_Tags.dll | grep -q 'pei-x86-64'
+          objdump -f out/NottMee_Tags.exe | grep -q 'pei-x86-64'
 
       - name: Package binaries
         shell: pwsh
