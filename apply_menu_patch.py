@@ -101,6 +101,10 @@ replace_once('''    HBITMAP bitmap_ = nullptr;
     HBITMAP partial_bitmap_ = nullptr;
     std::vector<std::wstring> paths_;''', 'partial bitmap member')
 
+replace_once('if (!InsertMenuItemW(menu, index, TRUE, &top)) {',
+             '// Force absolute position 0 rather than the Shell-provided index.\n                // Extensions that also force position 0 can still outrank us.\n                if (!InsertMenuItemW(menu, 0, TRUE, &top)) {',
+             "force menu insertion at absolute top")
+
 cpp.write_text(text, encoding="utf-8", newline="")
 
 readme = root / "README.txt"
