@@ -110,3 +110,18 @@ if readme.exists():
     readme.write_text(r, encoding="utf-8", newline="")
 
 print("Applied checked menu/icon edits to", cpp)
+
+# Update embedded Windows file/product version metadata.
+rc = root / "source" / "src" / "NottMee_Tags.rc"
+rct = rc.read_text(encoding="utf-8")
+for old, new in [
+    ("FILEVERSION 0,5,0,0", "FILEVERSION 0,5,2,0"),
+    ("PRODUCTVERSION 0,5,0,0", "PRODUCTVERSION 0,5,2,0"),
+    ('VALUE "FileVersion", "0.5.0"', 'VALUE "FileVersion", "0.5.2-dev"'),
+    ('VALUE "ProductVersion", "0.5.0"', 'VALUE "ProductVersion", "0.5.2-dev"'),
+]):
+    if rct.count(old) != 1:
+        raise SystemExit(f"{rc}: expected exactly one version field {old!r}, found {rct.count(old)}")
+    rct = rct.replace(old, new, 1)
+rc.write_text(rct, encoding="utf-8", newline="")
+print("Embedded file/product version set to 0.5.2-dev")
