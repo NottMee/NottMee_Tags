@@ -1,3 +1,4 @@
+���Զԡ�FileSystem���ṩ����ִ�� InitializeDefaultDrives ����ʧ�ܡ�
 from pathlib import Path
 
 root = Path("project")
@@ -62,7 +63,7 @@ old = '''            // checked[t]: every selected item already carries tag t.
                 nottmee::Tags have;
                 const bool ok = nottmee::ReadTags(p, have) == ERROR_SUCCESS;
                 for (UINT t = 0; t < count; ++t) {
-                    if (checked[t] && !(ok && nottmee::HasTag(have, tags[tag_indices[t]]))) {
+                    if (checked[t] && !(ok && nottmee::HasTag(have, catalog[tag_indices[t]].emoji))) {
                         checked[t] = false;
                         --remaining;
                     }
@@ -77,7 +78,7 @@ new = '''            // Count how many selected files carry each tag.
                     nottmee::Tags have;
                     if (nottmee::ReadTags(p, have) != ERROR_SUCCESS) continue;
                     for (UINT t = 0; t < count; ++t) {
-                        if (nottmee::HasTag(have, tags[tag_indices[t]])) ++hits[t];
+                        if (nottmee::HasTag(have, catalog[tag_indices[t]].emoji)) ++hits[t];
                     }
                 }
             }
@@ -119,14 +120,14 @@ print("Applied checked menu/icon edits to", cpp)
 rc = root / "source" / "src" / "NottMee_Tags.rc"
 rct = rc.read_text(encoding="utf-8")
 for old, new in [
-    ("FILEVERSION 0,5,0,0", "FILEVERSION 0,5,2,0"),
-    ("PRODUCTVERSION 0,5,0,0", "PRODUCTVERSION 0,5,2,0"),
-    ('VALUE "FileVersion", "0.5.0"', 'VALUE "FileVersion", "0.5.2-dev"'),
-    ('VALUE "ProductVersion", "0.5.0"', 'VALUE "ProductVersion", "0.5.2-dev"'),
+    ("FILEVERSION 0,5,0,0", "FILEVERSION 0,6,0,0"),
+    ("PRODUCTVERSION 0,5,0,0", "PRODUCTVERSION 0,6,0,0"),
+    ('VALUE "FileVersion", "0.5.0"', 'VALUE "FileVersion", "0.6.0-dev"'),
+    ('VALUE "ProductVersion", "0.5.0"', 'VALUE "ProductVersion", "0.6.0-dev"'),
 ]:
     if rct.count(old) != 1:
         raise SystemExit(f"{rc}: expected exactly one version field {old!r}, found {rct.count(old)}")
     rct = rct.replace(old, new, 1)
 rc.write_text(rct, encoding="utf-8", newline="")
-print("Embedded file/product version set to 0.5.2-dev")
+print("Embedded file/product version set to 0.6.0-dev")
 
