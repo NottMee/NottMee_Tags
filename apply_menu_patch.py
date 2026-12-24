@@ -62,7 +62,7 @@ old = '''            // checked[t]: every selected item already carries tag t.
                 nottmee::Tags have;
                 const bool ok = nottmee::ReadTags(p, have) == ERROR_SUCCESS;
                 for (UINT t = 0; t < count; ++t) {
-                    if (checked[t] && !(ok && nottmee::HasTag(have, tags[t]))) {
+                    if (checked[t] && !(ok && nottmee::HasTag(have, tags[tag_indices[t]]))) {
                         checked[t] = false;
                         --remaining;
                     }
@@ -77,7 +77,7 @@ new = '''            // Count how many selected files carry each tag.
                     nottmee::Tags have;
                     if (nottmee::ReadTags(p, have) != ERROR_SUCCESS) continue;
                     for (UINT t = 0; t < count; ++t) {
-                        if (nottmee::HasTag(have, tags[t])) ++hits[t];
+                        if (nottmee::HasTag(have, tags[tag_indices[t]])) ++hits[t];
                     }
                 }
             }
@@ -86,14 +86,14 @@ new = '''            // Count how many selected files carry each tag.
             if (!partial_bitmap_) partial_bitmap_ = PartialBitmap();'''
 replace_once(old, new, 'multi-select tag state calculation')
 
-replace_once('''                if (checked[t] && bitmap_) {
-                    item.fMask |= MIIM_BITMAP;
-                    item.hbmpItem = bitmap_;
-                }''',
-'''                if (paths_.size() <= kMaxProbe && hits[t] > 0) {
-                    item.fMask |= MIIM_BITMAP;
-                    item.hbmpItem = (hits[t] == paths_.size()) ? bitmap_ : partial_bitmap_;
-                }''', 'full and partial tag icons')
+replace_once('''                    if (checked[t] && bitmap_) {
+                        item.fMask |= MIIM_BITMAP;
+                        item.hbmpItem = bitmap_;
+                    }''',
+'''                    if (paths_.size() <= kMaxProbe && hits[t] > 0) {
+                        item.fMask |= MIIM_BITMAP;
+                        item.hbmpItem = (hits[t] == paths_.size()) ? bitmap_ : partial_bitmap_;
+                    }''', 'full and partial tag icons')
 
 replace_once('''    HBITMAP bitmap_ = nullptr;
     std::vector<std::wstring> paths_;''',
@@ -129,3 +129,4 @@ for old, new in [
     rct = rct.replace(old, new, 1)
 rc.write_text(rct, encoding="utf-8", newline="")
 print("Embedded file/product version set to 0.5.2-dev")
+
