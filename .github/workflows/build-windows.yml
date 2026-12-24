@@ -29,7 +29,8 @@ jobs:
           if (!(Test-Path "project/source/build.sh")) {
             throw "Source bundle does not contain source/build.sh"
           }
-          git apply patches/menu-icons.patch --directory=project
+          & "$env:ProgramFiles/Git/usr/bin/patch.exe" -p1 -d project -i patches/menu-icons.patch
+          if ($LASTEXITCODE -ne 0) { throw "Applying menu-icons.patch failed" }
           $icon = [Convert]::FromBase64String((Get-Content -Raw assets/Hashtag.ico.b64).Trim())
           [IO.File]::WriteAllBytes("project/NottMee_Tags.ico", $icon)
           [IO.File]::WriteAllBytes("project/source/NottMee_Tags.ico", $icon)
