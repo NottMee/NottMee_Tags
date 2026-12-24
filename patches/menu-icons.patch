@@ -1,0 +1,130 @@
+--- a/source/src/shellext.cpp
++++ b/source/src/shellext.cpp
+@@ -12,7 +12,7 @@
+ const CLSID kClsid = {0x7c1e5b0a, 0x3f4d, 0x4b8e, {0x9a, 0x61, 0x2d, 0x5c, 0x8e, 0x0f, 0x1b, 0x47}};
+ constexpr wchar_t kClsidText[] = L"{7C1E5B0A-3F4D-4B8E-9A61-2D5C8E0F1B47}";
+ constexpr wchar_t kTitle[] = L"NottMee \u6807\u7B7E";
+-constexpr wchar_t kName[] = L"!NottMee_Tags";
++constexpr wchar_t kName[] = L"AAA_NottMee_Tags";
+ constexpr wchar_t kOldName[] = L"NottMee_Tags";
+ constexpr UINT kMaxProbe = 500;  // larger selections open without check marks
+ 
+@@ -52,6 +52,29 @@
+     return bmp;
+ }
+ 
++// A black frame means that only part of the current selection has this tag.
++HBITMAP PartialBitmap() {
++    const int size = GetSystemMetrics(SM_CXSMICON);
++    BITMAPINFO bi{};
++    bi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
++    bi.bmiHeader.biWidth = size;
++    bi.bmiHeader.biHeight = -size;
++    bi.bmiHeader.biPlanes = 1;
++    bi.bmiHeader.biBitCount = 32;
++    void* bits = nullptr;
++    HDC dc = CreateCompatibleDC(nullptr);
++    HBITMAP bmp = dc ? CreateDIBSection(dc, &bi, DIB_RGB_COLORS, &bits, nullptr, 0) : nullptr;
++    if (bmp && bits) {
++        auto* px = static_cast<DWORD*>(bits);
++        for (int y = 0; y < size; ++y) for (int x = 0; x < size; ++x) {
++            const bool edge = x < 3 || y < 3 || x >= size - 3 || y >= size - 3;
++            px[y * size + x] = edge ? 0xFF000000u : 0xFFFFFFFFu;
++        }
++    }
++    if (dc) DeleteDC(dc);
++    return bmp;
++}
++
+ // The host (Explorer, Everything, a file dialog) only queues the change and
+ // returns; NottMee_Tags.exe does the writing.
+ void Submit(const std::vector<std::wstring>& paths, const std::wstring& tag, HWND owner, bool quiet) {
+@@ -83,6 +106,7 @@
+     Menu() { InterlockedIncrement(&g_refs); }
+     ~Menu() {
+         if (bitmap_) DeleteObject(bitmap_);
++        if (partial_bitmap_) DeleteObject(partial_bitmap_);
+         InterlockedDecrement(&g_refs);
+     }
+     IFACEMETHODIMP QueryInterface(REFIID iid, void** out) override {
+@@ -129,22 +153,19 @@
+             const UINT count = static_cast<UINT>(tags.size());
+             if ((flags & CMF_DEFAULTONLY) || paths_.empty() || first + count > last) return none;
+ 
+-            // checked[t]: every selected item already carries tag t.
+-            std::vector<bool> checked(count, paths_.size() <= kMaxProbe);
+-            size_t remaining = paths_.size() <= kMaxProbe ? count : 0;
+-            for (const auto& p : paths_) {
+-                if (!remaining) break;
+-                nottmee::Tags have;
+-                const bool ok = nottmee::ReadTags(p, have) == ERROR_SUCCESS;
+-                for (UINT t = 0; t < count; ++t) {
+-                    if (checked[t] && !(ok && nottmee::HasTag(have, tags[t]))) {
+-                        checked[t] = false;
+-                        --remaining;
+-                    }
++            // Full selection: use the supplied hashtag icon. Partial selection:
++            // use a black frame so the state is distinguishable at a glance.
++            std::vector<size_t> hits(count, 0);
++            if (paths_.size() <= kMaxProbe) {
++                for (const auto& p : paths_) {
++                    nottmee::Tags have;
++                    if (nottmee::ReadTags(p, have) != ERROR_SUCCESS) continue;
++                    for (UINT t = 0; t < count; ++t)
++                        if (nottmee::HasTag(have, tags[t])) ++hits[t];
+                 }
+             }
+-
+             if (!bitmap_) bitmap_ = MenuBitmap();
++            if (!partial_bitmap_) partial_bitmap_ = PartialBitmap();
+             HMENU sub = CreatePopupMenu();
+             if (!sub) return E_FAIL;
+             for (UINT t = 0; t < count; ++t) {
+@@ -152,9 +173,9 @@
+                 item.fMask = MIIM_STRING | MIIM_ID;
+                 item.wID = first + t;
+                 item.dwTypeData = const_cast<wchar_t*>(tags[t].c_str());
+-                if (checked[t] && bitmap_) {
++                if (paths_.size() <= kMaxProbe && hits[t] > 0) {
+                     item.fMask |= MIIM_BITMAP;
+-                    item.hbmpItem = bitmap_;
++                    item.hbmpItem = (hits[t] == paths_.size()) ? bitmap_ : partial_bitmap_;
+                 }
+                 InsertMenuItemW(sub, t, TRUE, &item);
+             }
+@@ -186,6 +207,7 @@
+ private:
+     LONG ref_ = 1;
+     HBITMAP bitmap_ = nullptr;
++    HBITMAP partial_bitmap_ = nullptr;
+     std::vector<std::wstring> paths_;
+ };
+ 
+--- a/README.txt
++++ b/README.txt
+@@ -16,8 +16,8 @@
+ 
+ 行为
+ - 固定标签：❣ 🪄 🗑️
+-- 全部选中项都有该标签时左侧显示图标；点击则全部移除。
+-- 部分有或都没有时不显示图标；点击则全部添加。
++- 全部选中项都有该标签时左侧显示 Hashtag.ico；点击则全部移除。
++- 部分文件有该标签时显示黑色边框状态图标；都没有时不显示图标；点击则全部添加。
+@@ -31,7 +31,7 @@
+ 
+ 本版限制
+-- 还没有设置界面，标签固定为三个。
++- 主程序设置界面尚未实现；标签目前固定为三个。
+@@ -49,7 +49,7 @@
+ 
+ 0.5.1-dev 本次改动
+-- shellex ContextMenuHandlers 名称改为 !NottMee_Tags。
++- shellex ContextMenuHandlers 名称改为 AAA_NottMee_Tags。
+@@ -53,3 +53,8 @@
+ - 支持 HKCU\\Software\\NottMee_Tags\\DataDir 指向自定义目录（例如将来 NUC 客户端配置主机共享路径）。
+ - 当前版本尚未实现 Host Agent / 远程请求协调。不要让主机和 NUC 同时直接消费同一个共享 queue；该能力将在后续阶段实现。
++
++0.5.2-dev 本次变更
++- 主菜单图标和已选标签图标使用用户提供的 Hashtag.ico。
++- 多选文件时，部分文件已有该标签则显示黑色边框状态图标；全部已有时显示 Hashtag.ico。
++- 右键菜单注册名改为 AAA_NottMee_Tags。
