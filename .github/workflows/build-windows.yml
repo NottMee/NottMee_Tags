@@ -21,9 +21,9 @@ jobs:
         shell: pwsh
         run: |
           $encoded = (Get-Content -Raw source_bundle.zip.b64).Trim()
-          [IO.File]::WriteAllBytes("source_bundle.zip", [Convert]::FromBase64String($encoded))
+          [IO.File]::WriteAllBytes("source.tar.xz", [Convert]::FromBase64String($encoded))
           New-Item -ItemType Directory -Force -Path project | Out-Null
-          Expand-Archive -LiteralPath source_bundle.zip -DestinationPath project -Force
+          python -c "import tarfile; tarfile.open('source.tar.xz', 'r:xz').extractall('project')"
           if (!(Test-Path "project/source/build.sh")) {
             throw "Source bundle does not contain source/build.sh"
           }
@@ -45,16 +45,12 @@ jobs:
           x86_64-w64-mingw32-objdump -f out/NottMee_Tags.dll
           x86_64-w64-mingw32-objdump -f out/NottMee_Tags.exe
 
-      - name: Package binaries and installer files
+      - name: Package binaries
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item project/source/out/NottMee_Tags.dll dist/
           Copy-Item project/source/out/NottMee_Tags.exe dist/
-          Copy-Item project/source/NottMee_Tags.ico dist/
-          Copy-Item project/install.cmd dist/
-          Copy-Item project/uninstall.cmd dist/
-          Copy-Item project/README.txt dist/
           Compress-Archive -Path dist/* -DestinationPath NottMee_Tags-win-x64.zip -Force
 
       - name: Upload Windows x64 binaries
