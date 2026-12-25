@@ -68,6 +68,7 @@ jobs:
             project/source/out/NottMee_Shellext.dll `
             project/source/out/NottMee_Overlay.dll `
             project/source/NottMee_Tags.ico `
+            project/source/NottMee_Overlay.ico `
             --title "NottMee Tags 0.6.0-dev (build ${{ github.run_number }})" `
-            --notes "Windows x64 development build. Download the EXE and DLLs separately. Keep NottMee_Tags.ico beside both DLLs." `
+            --notes "Windows x64 development build. Download the EXE and DLLs separately. Keep each DLL beside its matching ICO file." `
             --prerelease
