@@ -2,89 +2,111 @@
     x:Class="NottMee.Tags.WinUI.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    mc:Ignorable="d"
     Title="NottMee Tags">
     <Grid x:Name="Root" Background="{ThemeResource WindowBackground}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="280" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
-        <Border Grid.Column="0" Background="{ThemeResource RailBackground}" Padding="18,16,16,14">
-            <Grid RowSpacing="14">
+        <Border Grid.Column="0" Background="{ThemeResource RailBackground}" Padding="16,14">
+            <Grid RowSpacing="10">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <Grid>
-                    <TextBlock Text="标签管理" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <Button x:Name="AddTagButton" Content="＋" HorizontalAlignment="Right" Width="38" Height="36" ToolTipService.ToolTip="添加标签；完整编辑在管理工具中" Click="OpenClassic_Click" />
-                </Grid>
-                <TextBlock x:Name="TagHint" Grid.Row="1" Text="点击标签筛选 · 拖动右侧手柄排序" FontSize="12" Foreground="{ThemeResource SubtleText}" />
+                <StackPanel Spacing="8">
+                    <Grid>
+                        <TextBlock Text="鏍囩绠＄悊" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        <Button Content="?" HorizontalAlignment="Right" Width="38" Click="OpenClassic_Click" ToolTipService.ToolTip="鎵撳紑缁忓吀绠＄悊鍣紱璁剧疆鍜屽叾浠栧畬鏁村姛鑳戒粛鍙湪杩欓噷浣跨敤" />
+                    </Grid>
+                    <Grid ColumnSpacing="6">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="64"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <TextBox x:Name="HotkeyInput" Header="璁块棶閿? PlaceholderText="鍙暀绌? ToolTipService.ToolTip="瀛愯彍鍗曡闂敭锛涙敮鎸佸涓瓧绗? />
+                        <TextBox x:Name="TagInput" Grid.Column="1" Header="鏍囩鍚? PlaceholderText="Emoji 鏍囩" ToolTipService.ToolTip="ADS 涓疄闄呭啓鍏ョ殑鏍囩 Emoji" />
+                    </Grid>
+                    <Grid ColumnSpacing="5">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Button Content="鉃? Click="AddTag_Click" ToolTipService.ToolTip="娣诲姞鏍囩" />
+                        <Button Grid.Column="1" Content="鉃? Click="DeleteTag_Click" ToolTipService.ToolTip="鍒犻櫎鏍囩瀹氫箟" />
+                        <Button Grid.Column="2" Content="鉁忥笍" Click="RenameTag_Click" ToolTipService.ToolTip="淇敼鏍囩锛屽苟纭鍚庢壒閲忔洿鏂?ADS" />
+                        <Button Grid.Column="3" Content="猬嗭笍" Click="MoveTagUp_Click" ToolTipService.ToolTip="涓婄Щ鏍囩" />
+                        <Button Grid.Column="4" Content="猬囷笍" Click="MoveTagDown_Click" ToolTipService.ToolTip="涓嬬Щ鏍囩" />
+                        <Button Grid.Column="5" Content="鉁筹笍" Click="AddSeparator_Click" ToolTipService.ToolTip="娣诲姞鍒嗛殧绗? />
+                    </Grid>
+                </StackPanel>
                 <ListView x:Name="TagList" Grid.Row="2" AllowDrop="True" CanDragItems="True" CanReorderItems="True" IsItemClickEnabled="True" SelectionMode="None" ItemClick="TagList_ItemClick" DragItemsCompleted="TagList_DragItemsCompleted" Background="Transparent" BorderThickness="0">
                     <ListView.ItemTemplate>
                         <DataTemplate>
-                            <Border Padding="12,10" CornerRadius="10" Background="{ThemeResource CardBackground}">
+                            <Border Padding="12,9" CornerRadius="8" Background="{ThemeResource CardBackground}">
                                 <Grid ColumnSpacing="8">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding DisplayText}" FontSize="20" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="1" Text="⠿" Foreground="{ThemeResource SubtleText}" VerticalAlignment="Center" FontSize="16" />
+                                    <TextBlock Text="{Binding DisplayText}" FontSize="18" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1" Text="鉅? Foreground="{ThemeResource SubtleText}" VerticalAlignment="Center" />
                                 </Grid>
                             </Border>
                         </DataTemplate>
                     </ListView.ItemTemplate>
                 </ListView>
-                <StackPanel Grid.Row="3" Spacing="8">
-                    <Button Content="打开完整管理工具" HorizontalAlignment="Stretch" Click="OpenClassic_Click" ToolTipService.ToolTip="打开包含标签增删改、批量打标签、导入和重新定位的管理窗口" />
-                    <TextBlock x:Name="DataStatus" Text="" FontSize="11" Foreground="{ThemeResource SubtleText}" TextWrapping="Wrap" />
+                <StackPanel Grid.Row="3" Spacing="4">
+                    <TextBlock x:Name="TagHint" Text="鐐瑰嚮鏍囩绛涢€夛紱寰呮墦鏍囩鏃剁偣閫夋壒閲忔搷浣滄爣绛? FontSize="11" Foreground="{ThemeResource SubtleText}" TextWrapping="Wrap" />
+                    <TextBlock x:Name="DataStatus" FontSize="11" Foreground="{ThemeResource SubtleText}" TextWrapping="Wrap" />
                 </StackPanel>
             </Grid>
         </Border>
-        <Grid Grid.Column="1" Margin="24,18,24,14" RowSpacing="14">
+
+        <Grid Grid.Column="1" Margin="20,16,20,12" RowSpacing="10">
             <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-            <Grid ColumnSpacing="10">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <TextBox x:Name="SearchBox" PlaceholderText="⌕  搜索文件名或路径…" Height="42" TextChanged="SearchBox_TextChanged" ToolTipService.ToolTip="按文件名或完整路径筛选" />
-                <Button x:Name="MissingButton" Grid.Column="1" Content="⚠ 缺失文件" Click="Missing_Click" ToolTipService.ToolTip="仅显示已记录但当前路径不存在的文件" />
-                <Button Grid.Column="2" Content="↻" Click="Refresh_Click" ToolTipService.ToolTip="重新读取文件记录和 ADS 标签" />
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBox x:Name="SearchBox" PlaceholderText="鈱? 鎼滅储鏂囦欢鍚嶆垨璺緞鈥? Height="40" TextChanged="SearchBox_TextChanged" ToolTipService.ToolTip="鎸夋枃浠跺悕鎴栧畬鏁磋矾寰勭瓫閫? />
+                <Button Grid.Column="1" Content="娣诲姞鏂囦欢" Click="AddFiles_Click" ToolTipService.ToolTip="閫夋嫨涓€涓垨澶氫釜鏂囦欢鍔犲叆寰呮墦鏍囩鍒楄〃" />
+                <Button Grid.Column="2" Content="娣诲姞鏂囦欢澶? Click="AddFolder_Click" ToolTipService.ToolTip="娣诲姞鏂囦欢澶硅嚜韬埌寰呮墦鏍囩鍒楄〃" />
+                <Button Grid.Column="3" Content="鈫? Click="Refresh_Click" ToolTipService.ToolTip="閲嶆柊璇诲彇鏂囦欢璁板綍鍜?ADS 鏍囩" />
             </Grid>
             <Grid Grid.Row="1" ColumnSpacing="8">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <TextBlock x:Name="FilterText" Text="筛选：全部标签" VerticalAlignment="Center" Foreground="{ThemeResource SubtleText}" />
-                <Button Grid.Column="1" x:Name="ModeButton" Content="AND" Click="Mode_Click" ToolTipService.ToolTip="切换多标签筛选的 AND / OR 逻辑" />
-                <Button Grid.Column="2" Content="清除筛选" Click="ClearFilter_Click" ToolTipService.ToolTip="清除标签和缺失状态筛选" />
-                <Button x:Name="ThemeButton" Grid.Column="3" Content="色彩：自动" Click="Theme_Click" ToolTipService.ToolTip="依次切换自动、浅色和深色" />
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock x:Name="FilterText" Text="绛涢€夛細鍏ㄩ儴鏍囩" VerticalAlignment="Center" Foreground="{ThemeResource SubtleText}" />
+                <Button Grid.Column="1" x:Name="ModeButton" Content="AND" Click="Mode_Click" ToolTipService.ToolTip="鍒囨崲澶氭爣绛剧瓫閫夌殑 AND / OR 閫昏緫" />
+                <Button Grid.Column="2" Content="娓呴櫎绛涢€? Click="ClearFilter_Click" ToolTipService.ToolTip="娓呴櫎鏍囩鍜岀己澶辩姸鎬佺瓫閫? />
+                <Button Grid.Column="3" x:Name="MissingButton" Content="鈿?缂哄け鏂囦欢" Click="Missing_Click" ToolTipService.ToolTip="鍙樉绀哄綋鍓嶈矾寰勫凡涓嶅瓨鍦ㄧ殑璁板綍" />
+                <Button Grid.Column="4" x:Name="ThemeButton" Content="鑹插僵锛氳嚜鍔? Click="Theme_Click" ToolTipService.ToolTip="渚濇鍒囨崲鑷姩銆佹祬鑹插拰娣辫壊" />
             </Grid>
             <Grid Grid.Row="2" ColumnSpacing="12">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <Button Content="标签" HorizontalAlignment="Left" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortTags_Click" ToolTipService.ToolTip="按标签排序" />
-                <Button Grid.Column="1" Content="路径" HorizontalAlignment="Left" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortPath_Click" ToolTipService.ToolTip="按路径排序" />
-                <Button Grid.Column="2" Content="大小" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortSize_Click" ToolTipService.ToolTip="按文件大小排序；文件夹排在文件后" />
-                <Button Grid.Column="3" Content="修改时间" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortModified_Click" ToolTipService.ToolTip="按修改时间排序" />
+                <Button Content="鏍囩" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortTags_Click" ToolTipService.ToolTip="鎸夋爣绛炬帓搴? />
+                <Button Grid.Column="1" Content="璺緞" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortPath_Click" ToolTipService.ToolTip="鎸夊畬鏁磋矾寰勬帓搴? />
+                <Button Grid.Column="2" Content="澶у皬" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortSize_Click" ToolTipService.ToolTip="鎸夋枃浠跺ぇ灏忔帓搴忥紱鏂囦欢澶规樉绀轰负鏂囦欢澶? />
+                <Button Grid.Column="3" Content="淇敼鏃堕棿" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortModified_Click" ToolTipService.ToolTip="鎸変慨鏀规椂闂存帓搴? />
             </Grid>
-            <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
-                <ItemsControl x:Name="FileRows">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Button HorizontalContentAlignment="Stretch" Padding="12,10" Margin="0,0,0,8" Background="{ThemeResource CardBackground}" BorderBrush="{ThemeResource CardStroke}" BorderThickness="1" ToolTipService.ToolTip="{Binding FullPath}" Click="FileRow_Click" DoubleTapped="FileRow_DoubleTapped" RightTapped="FileRow_RightTapped">
-                                <Grid RowSpacing="4">
-                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                    <Grid ColumnSpacing="10">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
-                                        <TextBlock Text="{Binding TagsText}" FontSize="15" Foreground="{ThemeResource AccentBrush}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                    </Grid>
-                                    <TextBlock Grid.Row="1" Text="{Binding PathLine}" FontSize="12" Foreground="{ThemeResource SubtleText}" TextTrimming="CharacterEllipsis" />
+            <ListView x:Name="FileRows" Grid.Row="3" SelectionMode="Extended" IsItemClickEnabled="False" RightTapped="FileRows_RightTapped" Background="Transparent" BorderThickness="0">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="12,9" Margin="0,0,0,6" CornerRadius="8" Background="{ThemeResource CardBackground}" BorderBrush="{ThemeResource CardStroke}" BorderThickness="1" ToolTipService.ToolTip="{Binding FullPath}" DoubleTapped="FileRow_DoubleTapped">
+                            <Grid RowSpacing="3">
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                <Grid ColumnSpacing="10"><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding TagsText}" FontSize="14" Foreground="{ThemeResource AccentBrush}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                 </Grid>
-                            </Button>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </ScrollViewer>
-            <TextBlock Grid.Row="4" x:Name="Footer" Text="已标签 0 项，已选中 0 项" Foreground="{ThemeResource SubtleText}" FontSize="12" />
+                                <TextBlock Grid.Row="1" Text="{Binding PathLine}" FontSize="11" Foreground="{ThemeResource SubtleText}" TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+            <Grid Grid.Row="4" ColumnSpacing="8" RowSpacing="6">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock x:Name="Footer" Text="宸叉爣绛?0 椤癸紝宸查€変腑 0 椤? Foreground="{ThemeResource SubtleText}" FontSize="12" VerticalAlignment="Center" />
+                <Button Grid.Column="1" x:Name="PendingButton" Content="寰呮墦鏍囩" Click="PendingView_Click" ToolTipService.ToolTip="鍒囨崲鍒板緟鎵撴爣绛炬枃浠跺垪琛? />
+                <Button Grid.Column="2" Content="鎵归噺鎵撴爣绛? Click="BatchAdd_Click" ToolTipService.ToolTip="灏嗗乏渚ч€変腑鐨勬爣绛惧啓鍏ュ彸渚ч€変腑鐨勬枃浠? />
+                <Button Grid.Column="3" Content="绉婚櫎鏍囩" Click="BatchRemove_Click" ToolTipService.ToolTip="浠庨€変腑鏂囦欢 ADS 涓Щ闄ゅ乏渚ч€変腑鐨勬爣绛? />
+                <Button Grid.Column="4" Content="鎵弿鐩綍" Click="ScanFolder_Click" ToolTipService.ToolTip="鎵弿鎵€閫夌洰褰曞苟璁板綍宸叉湁 ADS 鏍囩鐨勬枃浠跺拰鐩綍" />
+                <Button Grid.Column="5" Content="閲嶆柊瀹氫綅" Click="Relocate_Click" ToolTipService.ToolTip="涓洪€変腑鐨勫け韪枃浠堕€夋嫨鏂颁綅缃? />
+                <Button Grid.Column="6" Content="鍒犻櫎璁板綍" Click="RemoveRecords_Click" ToolTipService.ToolTip="鍒犻櫎閫変腑鏂囦欢璺緞璁板綍锛涗笉鍒犻櫎鏂囦欢" />
+            </Grid>
         </Grid>
     </Grid>
 </Window>
+
