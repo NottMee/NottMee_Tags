@@ -69,7 +69,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         const std::wstring local = LocalData();
         const std::wstring moduleFolder = ModuleFolder();
         if (local.empty() || moduleFolder.empty()) {
-            Fail(L"鏃犳硶纭畾绋嬪簭鐩綍鎴栫敤鎴?AppData 鐩綍銆?);
+            Fail(L"无法确定程序目录或用户 AppData 目录。");
             return 1;
         }
         const fs::path appRoot = fs::path(local) / L"NottMee_Tags" / L"Modern" / LAUNCH_VERSION;
@@ -82,7 +82,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
             fs::create_directories(staging);
             const fs::path archive = staging / L"package.zip";
             if (!WritePackage(archive) || !ExtractPackage(archive, staging) || !fs::exists(staging / L"NottMee_Tags_Modern.exe")) {
-                Fail(L"鏃犳硶瑙ｅ帇 WinUI 杩愯鏂囦欢銆傝纭绯荤粺 tar.exe 鍙敤锛屽苟涓?AppData 纾佺洏鏈夎冻澶熺┖闂淬€?);
+                Fail(L"无法解压 WinUI 运行文件。请确认系统 tar.exe 可用，并且 AppData 磁盘有足够空间。");
                 return 2;
             }
             fs::remove(archive, ec);
@@ -102,15 +102,14 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         PROCESS_INFORMATION process{};
         if (!CreateProcessW(appExe.c_str(), mutableCommand.data(), nullptr, nullptr, FALSE, 0, nullptr,
                             appRoot.c_str(), &startup, &process)) {
-            Fail(L"WinUI 绋嬪簭鏂囦欢宸茶В鍘嬶紝浣嗗惎鍔ㄥけ璐ャ€?);
+            Fail(L"WinUI 程序文件已解压，但启动失败。");
             return 3;
         }
         CloseHandle(process.hThread);
         CloseHandle(process.hProcess);
         return 0;
     } catch (const std::exception&) {
-        Fail(L"鍗曟枃浠跺惎鍔ㄥ櫒閬囧埌閿欒锛屾棤娉曞惎鍔ㄧ幇浠ｇ晫闈€?);
+        Fail(L"单文件启动器遇到错误，无法启动现代界面。");
         return 4;
     }
 }
-
