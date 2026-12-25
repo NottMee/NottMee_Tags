@@ -86,7 +86,7 @@ jobs:
           if (!(Test-Path "project/source/out/modern/NottMee_Tags_Modern.dll")) {
             throw "WinUI manager assembly was not produced"
           }
-          Compress-Archive -Path "project/source/out/modern/*" -DestinationPath "project/source/out/NottMee_Tags_WinUI_x64.zip" -Force
+          Compress-Archive -Path "project/source/out/modern/*" -DestinationPath "project/source/out/NottMee_Tags_Modern_x64.zip" -Force
 
       - name: Publish GitHub Release
         shell: pwsh
@@ -98,11 +98,9 @@ jobs:
             project/source/out/NottMee_Tags.exe `
             project/source/out/NottMee_Shellext.dll `
             project/source/out/NottMee_Overlay.dll `
-            project/source/out/modern/NottMee_Tags_Modern.exe `
-            project/source/out/modern/NottMee_Tags_Modern.dll `
-            project/source/out/NottMee_Tags_WinUI_x64.zip `
+            project/source/out/NottMee_Tags_Modern_x64.zip `
             project/source/NottMee_Tags.ico `
             project/source/NottMee_Overlay.ico `
             --title "NottMee Tags 0.7.0-dev (build ${{ github.run_number }})" `
-            --notes "Windows x64 development build. NottMee_Tags.exe is the classic Shell and manager host. NottMee_Tags_Modern.exe is the WinUI 3 manager and requires the complete NottMee_Tags_WinUI_x64.zip app-local files in the same folder. Keep both ICO files beside their DLLs." `
+            --notes "Windows x64 development build. NottMee_Tags.exe is the classic Shell and manager host. For the WinUI 3 manager, download and fully extract NottMee_Tags_Modern_x64.zip, then double-click NottMee_Tags_Modern.exe in the extracted folder. The ZIP includes the app-local .NET and WinUI runtime; do not use a standalone EXE. Keep both ICO files beside their DLLs." `
             --prerelease
