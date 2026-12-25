@@ -74,22 +74,20 @@
                 <Button Grid.Column="4" x:Name="ThemeButton" Content="色彩：自动" Click="Theme_Click" ToolTipService.ToolTip="依次切换自动、浅色和深色" />
             </Grid>
             <Grid Grid.Row="2" ColumnSpacing="12">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <Button Content="标签" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortTags_Click" ToolTipService.ToolTip="按标签排序" />
-                <Button Grid.Column="1" Content="路径" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortPath_Click" ToolTipService.ToolTip="按完整路径排序" />
-                <Button Grid.Column="2" Content="大小" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortSize_Click" ToolTipService.ToolTip="按文件大小排序；文件夹显示为文件夹" />
-                <Button Grid.Column="3" Content="修改时间" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortModified_Click" ToolTipService.ToolTip="按修改时间排序" />
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Button Content="名称" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortName_Click" ToolTipService.ToolTip="按文件名或文件夹名排序" />
+                <Button Grid.Column="1" Content="标签" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortTags_Click" ToolTipService.ToolTip="按标签排序" />
+                <Button Grid.Column="2" Content="路径" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortPath_Click" ToolTipService.ToolTip="按完整路径排序" />
+                <Button Grid.Column="3" Content="大小" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortSize_Click" ToolTipService.ToolTip="按文件大小排序；文件夹显示为文件夹" />
+                <Button Grid.Column="4" Content="修改时间" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortModified_Click" ToolTipService.ToolTip="按修改时间排序" />
             </Grid>
-                <ListView x:Name="FileRows" Grid.Row="3" SelectionMode="Extended" IsItemClickEnabled="False" SelectionChanged="FileRows_SelectionChanged" RightTapped="FileRows_RightTapped" Background="Transparent" BorderThickness="0">
+                <ListView x:Name="FileRows" Grid.Row="3" SelectionMode="Extended" IsItemClickEnabled="False" AllowDrop="True" DragOver="FileRows_DragOver" Drop="FileRows_Drop" SelectionChanged="FileRows_SelectionChanged" RightTapped="FileRows_RightTapped" Background="Transparent" BorderThickness="0">
                 <ListView.ItemTemplate>
                     <DataTemplate>
                         <Border Padding="12,9" Margin="0,0,0,6" CornerRadius="8" Background="{ThemeResource CardBackground}" BorderBrush="{ThemeResource CardStroke}" BorderThickness="1" ToolTipService.ToolTip="{Binding FullPath}" DoubleTapped="FileRow_DoubleTapped">
                             <Grid RowSpacing="3">
                                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                <Grid ColumnSpacing="10"><Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding TagsText}" FontSize="14" Foreground="{ThemeResource AccentBrush}" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                </Grid>
+                                <TextBlock Text="{Binding TitleLine}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                                 <TextBlock Grid.Row="1" Text="{Binding PathLine}" FontSize="11" Foreground="{ThemeResource SubtleText}" TextTrimming="CharacterEllipsis" />
                             </Grid>
                         </Border>
