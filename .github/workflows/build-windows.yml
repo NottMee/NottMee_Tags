@@ -9,6 +9,7 @@ on:
       - "apply_menu_patch.py"
       - "assets/Hashtag.ico.b64"
       - "source/winui/**"
+      - "source/winui-launcher/**"
 
 permissions:
   contents: write
@@ -88,6 +89,16 @@ jobs:
           }
           Compress-Archive -Path "project/source/out/modern/*" -DestinationPath "project/source/out/NottMee_Tags_Modern_x64.zip" -Force
 
+      - name: Build single-file modern launcher
+        shell: msys2 {0}
+        run: |
+          cd project/source/out
+          printf '101 RCDATA "NottMee_Tags_Modern_x64.zip"\n' > modern-launcher.rc
+          windres modern-launcher.rc -o modern-launcher.res.o
+          g++ -std=c++17 -O2 -municode -mwindows -DLAUNCH_VERSION='L"v0.7.0-dev-${{ github.run_number }}"' ../../../source/winui-launcher/launcher.cpp modern-launcher.res.o -o NottMee_Tags_Modern.exe
+          test -s NottMee_Tags_Modern.exe
+          objdump -f NottMee_Tags_Modern.exe | grep -q 'pei-x86-64'
+
       - name: Publish GitHub Release
         shell: pwsh
         env:
@@ -98,9 +109,9 @@ jobs:
             project/source/out/NottMee_Tags.exe `
             project/source/out/NottMee_Shellext.dll `
             project/source/out/NottMee_Overlay.dll `
-            project/source/out/NottMee_Tags_Modern_x64.zip `
+            project/source/out/NottMee_Tags_Modern.exe `
             project/source/NottMee_Tags.ico `
             project/source/NottMee_Overlay.ico `
             --title "NottMee Tags 0.7.0-dev (build ${{ github.run_number }})" `
-            --notes "Windows x64 development build. NottMee_Tags.exe is the classic Shell and manager host. For the WinUI 3 manager, download and fully extract NottMee_Tags_Modern_x64.zip, then double-click NottMee_Tags_Modern.exe in the extracted folder. The ZIP includes the app-local .NET and WinUI runtime; do not use a standalone EXE. Keep both ICO files beside their DLLs." `
+            --notes "Windows x64 development build. NottMee_Tags.exe is the classic Shell and manager host. NottMee_Tags_Modern.exe is a single-file WinUI launcher: double-click it; it extracts the included app-local WinUI runtime to LocalAppData and starts the modern manager. No CMD or .NET installation is needed. The manager stores portable data beside the launcher. Keep both ICO files beside their DLLs." `
             --prerelease
