@@ -5,6 +5,8 @@ using System.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.Storage;
 using Windows.Storage.Pickers;
 
 namespace NottMee.Tags.WinUI;
@@ -22,6 +24,7 @@ public sealed class FileRow
     public string FullPath { get; init; } = "";
     public string Name { get; init; } = "";
     public string TagsText { get; init; } = "";
+    public string TitleLine => TagsText.Length == 0 ? Name : TagsText + " · " + Name;
     public string PathLine { get; init; } = "";
     public bool Exists { get; init; }
     public long Size { get; init; }
@@ -58,11 +61,12 @@ public sealed partial class MainWindow : Window
     private string TagsFile => Path.Combine(DataRoot, "!NottMee_Tags.txt");
     private string FilesFile => Path.Combine(DataRoot, "!NottMee_Files.txt");
 
-    public MainWindow()
+    public MainWindow(string pendingFile = "")
     {
         InitializeComponent();
         TagList.ItemsSource = _tags;
         LoadData();
+        if (!string.IsNullOrWhiteSpace(pendingFile)) LoadPendingList(pendingFile);
         ReadThemePreference();
         ApplyTheme();
     }
@@ -101,6 +105,20 @@ public sealed partial class MainWindow : Window
         _pendingPaths.RemoveWhere(path => _allRows.Any(x => string.Equals(x.FullPath, path, StringComparison.OrdinalIgnoreCase)));
         DataStatus.Text = $"{_tags.Count(x => !x.Separator)} 个标签 · {_allRows.Count} 条文件记录";
         RenderRows();
+    }
+
+    private void LoadPendingList(string pendingFile)
+    {
+        try
+        {
+            var lines = File.ReadAllLines(pendingFile, Encoding.UTF8);
+            if (lines.Length == 0 || lines[0] != "NOTTMEE_PENDING 1") return;
+            foreach (var path in lines.Skip(1).Where(x => !string.IsNullOrWhiteSpace(x))) _pendingPaths.Add(path);
+            File.Delete(pendingFile);
+            _showPending = _pendingPaths.Count > 0;
+            RenderRows();
+        }
+        catch (Exception ex) { DataStatus.Text = "无法加载右键传入的文件：" + ex.Message; }
     }
 
     private static FileRow ReadRow(string path)
@@ -231,7 +249,7 @@ public sealed partial class MainWindow : Window
 
     private void AddTag_Click(object sender, RoutedEventArgs e)
     {
-        var emoji = TagInput.Text.Trim();
+        var emoji = TagInput.Text.Trim(' ', '\t', '\r', '\n');
         if (emoji.Length == 0 || _tags.Any(x => !x.Separator && x.Emoji == emoji)) { DataStatus.Text = "请输入未使用的实际标签名"; return; }
         _tags.Add(new TagItem { Emoji = emoji, AccessKey = HotkeyInput.Text.Trim() });
         SaveTags();
@@ -252,7 +270,7 @@ public sealed partial class MainWindow : Window
     private async void RenameTag_Click(object sender, RoutedEventArgs e)
     {
         var selected = _selectedTag;
-        var replacement = TagInput.Text.Trim();
+        var replacement = TagInput.Text.Trim(' ', '\t', '\r', '\n');
         if (selected is null || selected.Separator || replacement.Length == 0) return;
         if (replacement == selected.Emoji)
         {
@@ -518,12 +536,36 @@ public sealed partial class MainWindow : Window
         if (sender is FrameworkElement element && element.DataContext is FileRow row && row.Exists) OpenPath(row.FullPath);
     }
 
+    private void FileRows_DragOver(object sender, DragEventArgs e)
+    {
+        if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
+        e.AcceptedOperation = DataPackageOperation.Copy;
+        e.DragUIOverride.Caption = "加入待打标签列表";
+    }
+
+    private async void FileRows_Drop(object sender, DragEventArgs e)
+    {
+        if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
+        try
+        {
+            var items = await e.DataView.GetStorageItemsAsync();
+            foreach (var item in items)
+                if (item is StorageFile file) _pendingPaths.Add(file.Path);
+                else if (item is StorageFolder folder) _pendingPaths.Add(folder.Path);
+            if (_pendingPaths.Count > 0) EnterPending();
+            e.AcceptedOperation = DataPackageOperation.Copy;
+            e.Handled = true;
+        }
+        catch (Exception ex) { DataStatus.Text = "拖入文件失败：" + ex.Message; }
+    }
+
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => RenderRows();
     private void Missing_Click(object sender, RoutedEventArgs e) { _missingOnly = !_missingOnly; MissingButton.Content = _missingOnly ? "⚠ 显示全部" : "⚠ 缺失文件"; RenderRows(); }
     private void Mode_Click(object sender, RoutedEventArgs e) { _andMode = !_andMode; RenderRows(); }
     private void ClearFilter_Click(object sender, RoutedEventArgs e) { _filters.Clear(); _batchTags.Clear(); _missingOnly = false; MissingButton.Content = "⚠ 缺失文件"; RenderRows(); }
     private void Refresh_Click(object sender, RoutedEventArgs e) => LoadData();
     private void Sort(string key) { if (_sort == key) _ascending = !_ascending; else { _sort = key; _ascending = true; } RenderRows(); }
+    private void SortName_Click(object sender, RoutedEventArgs e) => Sort("name");
     private void SortTags_Click(object sender, RoutedEventArgs e) => Sort("tags");
     private void SortPath_Click(object sender, RoutedEventArgs e) => Sort("path");
     private void SortSize_Click(object sender, RoutedEventArgs e) => Sort("size");
