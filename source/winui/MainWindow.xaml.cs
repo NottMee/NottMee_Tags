@@ -14,7 +14,7 @@ public sealed class TagItem
     public string Emoji { get; set; } = "";
     public string AccessKey { get; set; } = "";
     public bool Separator { get; set; }
-    public string DisplayText => Separator ? "鈥斺€斺€斺€? : string.IsNullOrEmpty(AccessKey) ? Emoji : AccessKey + "涓? + Emoji;
+    public string DisplayText => Separator ? "————" : string.IsNullOrEmpty(AccessKey) ? Emoji : AccessKey + "丨" + Emoji;
 }
 
 public sealed class FileRow
@@ -87,9 +87,9 @@ public sealed partial class MainWindow : Window
         }
         else
         {
-            _tags.Add(new TagItem { Emoji = "鉂? });
-            _tags.Add(new TagItem { Emoji = "馃獎" });
-            _tags.Add(new TagItem { Emoji = "馃棏锔? });
+            _tags.Add(new TagItem { Emoji = "❣" });
+            _tags.Add(new TagItem { Emoji = "🪄" });
+            _tags.Add(new TagItem { Emoji = "🗑️" });
         }
 
         _allRows.Clear();
@@ -99,7 +99,7 @@ public sealed partial class MainWindow : Window
                 _allRows.Add(ReadRow(path));
         }
         _pendingPaths.RemoveWhere(path => _allRows.Any(x => string.Equals(x.FullPath, path, StringComparison.OrdinalIgnoreCase)));
-        DataStatus.Text = $"{_tags.Count(x => !x.Separator)} 涓爣绛?路 {_allRows.Count} 鏉℃枃浠惰褰?;
+        DataStatus.Text = $"{_tags.Count(x => !x.Separator)} 个标签 · {_allRows.Count} 条文件记录";
         RenderRows();
     }
 
@@ -123,15 +123,15 @@ public sealed partial class MainWindow : Window
         }
         var name = Path.GetFileName(path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
         var pathText = Path.GetDirectoryName(path) ?? path;
-        var sizeText = directory ? "鏂囦欢澶? : exists ? FormatSize(size) : "";
-        if (exists && modified != DateTime.MinValue) pathText += " 路 " + sizeText + " 路 " + modified.ToString("yyyy-MM-dd HH:mm");
-        else if (sizeText.Length > 0) pathText += " 路 " + sizeText;
+        var sizeText = directory ? "文件夹" : exists ? FormatSize(size) : "";
+        if (exists && modified != DateTime.MinValue) pathText += " · " + sizeText + " · " + modified.ToString("yyyy-MM-dd HH:mm");
+        else if (sizeText.Length > 0) pathText += " · " + sizeText;
         return new FileRow
         {
             FullPath = path,
             Name = string.IsNullOrEmpty(name) ? path : name,
             Tags = tags,
-            TagsText = exists ? string.Join(" ", tags) : "鈿狅笍鈿狅笍鈿狅笍",
+            TagsText = exists ? string.Join(" ", tags) : "⚠️⚠️⚠️",
             PathLine = pathText,
             Exists = exists,
             Size = size,
@@ -191,10 +191,10 @@ public sealed partial class MainWindow : Window
         var rows = CurrentSource().ToList();
         FileRows.ItemsSource = rows;
         var chosen = _showPending ? _batchTags : _filters;
-        FilterText.Text = _showPending ? "寰呮墦鏍囩 路 閫夋嫨宸︿晶鏍囩鍚庢壒閲忓啓鍏?ADS" : chosen.Count == 0 ? (_missingOnly ? "绛涢€夛細缂哄け鏂囦欢" : "绛涢€夛細鍏ㄩ儴鏍囩") : "绛涢€夛細" + string.Join(_andMode ? " + " : " / ", chosen);
-        Footer.Text = $"{(_showPending ? "寰呮墦鏍囩" : "宸叉爣绛?)} {rows.Count} 椤癸紝宸查€変腑 {FileRows.SelectedItems.Count} 椤?;
+        FilterText.Text = _showPending ? "待打标签 · 选择左侧标签后批量写入 ADS" : chosen.Count == 0 ? (_missingOnly ? "筛选：缺失文件" : "筛选：全部标签") : "筛选：" + string.Join(_andMode ? " + " : " / ", chosen);
+        Footer.Text = $"{(_showPending ? "待打标签" : "已标签")} {rows.Count} 项，已选中 {FileRows.SelectedItems.Count} 项";
         ModeButton.Content = _andMode ? "AND" : "OR";
-        PendingButton.Content = _showPending ? "宸叉爣绛炬枃浠? : $"寰呮墦鏍囩 ({_pendingPaths.Count})";
+        PendingButton.Content = _showPending ? "已标签文件" : $"待打标签 ({_pendingPaths.Count})";
     }
 
     private void TagList_ItemClick(object sender, ItemClickEventArgs e)
@@ -224,15 +224,15 @@ public sealed partial class MainWindow : Window
                 if (tag.Separator) content.Append("S\n");
                 else content.Append("T\t").Append(tag.Emoji).Append('\t').Append(tag.AccessKey).Append('\n');
             AtomicWrite(TagsFile, content.ToString());
-            DataStatus.Text = $"宸蹭繚瀛?{_tags.Count(x => !x.Separator)} 涓爣绛?;
+            DataStatus.Text = $"已保存 {_tags.Count(x => !x.Separator)} 个标签";
         }
-        catch (Exception ex) { DataStatus.Text = "淇濆瓨鏍囩澶辫触锛? + ex.Message; }
+        catch (Exception ex) { DataStatus.Text = "保存标签失败：" + ex.Message; }
     }
 
     private void AddTag_Click(object sender, RoutedEventArgs e)
     {
         var emoji = TagInput.Text.Trim();
-        if (emoji.Length == 0 || _tags.Any(x => !x.Separator && x.Emoji == emoji)) { DataStatus.Text = "璇疯緭鍏ユ湭浣跨敤鐨勫疄闄呮爣绛惧悕"; return; }
+        if (emoji.Length == 0 || _tags.Any(x => !x.Separator && x.Emoji == emoji)) { DataStatus.Text = "请输入未使用的实际标签名"; return; }
         _tags.Add(new TagItem { Emoji = emoji, AccessKey = HotkeyInput.Text.Trim() });
         SaveTags();
         RenderRows();
@@ -264,10 +264,10 @@ public sealed partial class MainWindow : Window
         }
         var dialog = new ContentDialog
         {
-            Title = "纭鎵归噺淇敼鏍囩",
-            Content = $"灏?{selected.Emoji} 鏀逛负 {replacement}锛屽苟鏇存柊 {_allRows.Count} 鏉℃枃浠惰褰曚腑瀵瑰簲鏂囦欢鐨?ADS 鏍囩銆傛鎿嶄綔鍙兘闇€瑕佷竴浜涙椂闂淬€?,
-            PrimaryButtonText = "纭淇敼",
-            CloseButtonText = "鍙栨秷",
+            Title = "确认批量修改标签",
+            Content = $"将 {selected.Emoji} 改为 {replacement}，并更新 {_allRows.Count} 条文件记录中对应文件的 ADS 标签。此操作可能需要一些时间。",
+            PrimaryButtonText = "确认修改",
+            CloseButtonText = "取消",
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = Root.XamlRoot
         };
@@ -287,9 +287,9 @@ public sealed partial class MainWindow : Window
             selected.AccessKey = HotkeyInput.Text.Trim();
             SaveTags();
             LoadData();
-            DataStatus.Text = $"宸叉洿鏂?{paths.Count} 涓枃浠剁殑 ADS 鏍囩";
+            DataStatus.Text = $"已更新 {paths.Count} 个文件的 ADS 标签";
         }
-        catch (Exception ex) { DataStatus.Text = "鎵归噺淇敼澶辫触锛? + ex.Message; }
+        catch (Exception ex) { DataStatus.Text = "批量修改失败：" + ex.Message; }
     }
 
     private void MoveTagUp_Click(object sender, RoutedEventArgs e) => MoveSelectedTag(-1);
@@ -326,7 +326,7 @@ public sealed partial class MainWindow : Window
             using var sharedLock = new FileStream(Path.Combine(DataRoot, "worker.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
             AtomicWrite(FilesFile, string.Join("\n", _allRows.Select(x => x.FullPath)) + (_allRows.Count > 0 ? "\n" : ""));
         }
-        catch (Exception ex) { DataStatus.Text = "淇濆瓨鏂囦欢璁板綍澶辫触锛? + ex.Message; }
+        catch (Exception ex) { DataStatus.Text = "保存文件记录失败：" + ex.Message; }
     }
 
     private static void WriteAds(string path, IReadOnlyList<string> tags)
@@ -399,7 +399,7 @@ public sealed partial class MainWindow : Window
         var rows = SelectedOrPendingRows();
         var chosen = (_showPending ? _batchTags : _filters).ToHashSet(StringComparer.Ordinal);
         if (chosen.Count == 0 && _selectedTag is { Separator: false }) chosen.Add(_selectedTag.Emoji);
-        if (rows.Count == 0 || chosen.Count == 0) { DataStatus.Text = "璇峰厛閫夋嫨鏂囦欢鍜岃嚦灏戜竴涓乏渚ф爣绛?; return; }
+        if (rows.Count == 0 || chosen.Count == 0) { DataStatus.Text = "请先选择文件和至少一个左侧标签"; return; }
         var completed = 0;
         foreach (var row in rows.Where(x => x.Exists))
         {
@@ -417,12 +417,12 @@ public sealed partial class MainWindow : Window
                 if (_showPending) _pendingPaths.Remove(row.FullPath);
                 completed++;
             }
-            catch (Exception ex) { DataStatus.Text = "閮ㄥ垎鏂囦欢鎿嶄綔澶辫触锛? + ex.Message; }
+            catch (Exception ex) { DataStatus.Text = "部分文件操作失败：" + ex.Message; }
         }
         SaveFiles();
         _batchTags.Clear();
         LoadData();
-        DataStatus.Text = $"宸插鐞?{completed} 涓」鐩?;
+        DataStatus.Text = $"已处理 {completed} 个项目";
     }
 
     private async void ScanFolder_Click(object sender, RoutedEventArgs e)
@@ -442,15 +442,15 @@ public sealed partial class MainWindow : Window
             SaveFiles();
             _showPending = false;
             LoadData();
-            DataStatus.Text = $"鎵弿瀹屾垚锛氳褰?{found.Count} 涓凡鏈?ADS 鏍囩鐨勬枃浠舵垨鏂囦欢澶?;
+            DataStatus.Text = $"扫描完成：记录 {found.Count} 个已有 ADS 标签的文件或文件夹";
         }
-        catch (Exception ex) { DataStatus.Text = "鎵弿澶辫触锛? + ex.Message; }
+        catch (Exception ex) { DataStatus.Text = "扫描失败：" + ex.Message; }
     }
 
     private async void Relocate_Click(object sender, RoutedEventArgs e)
     {
         var rows = FileRows.SelectedItems.OfType<FileRow>().Where(x => !x.Exists).ToList();
-        if (rows.Count != 1) { DataStatus.Text = "璇烽€変腑涓€涓け韪褰曞悗閲嶆柊瀹氫綅"; return; }
+        if (rows.Count != 1) { DataStatus.Text = "请选中一个失踪记录后重新定位"; return; }
         var picker = new FileOpenPicker { ViewMode = PickerViewMode.List, SuggestedStartLocation = PickerLocationId.ComputerFolder };
         picker.FileTypeFilter.Add("*");
         WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
@@ -488,7 +488,7 @@ public sealed partial class MainWindow : Window
 
     private void FileRows_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        Footer.Text = $"{(_showPending ? "寰呮墦鏍囩" : "宸叉爣绛?)} {FileRows.Items.Count} 椤癸紝宸查€変腑 {FileRows.SelectedItems.Count} 椤?;
+        Footer.Text = $"{(_showPending ? "待打标签" : "已标签")} {FileRows.Items.Count} 项，已选中 {FileRows.SelectedItems.Count} 项";
     }
 
     private void FileRows_RightTapped(object sender, RightTappedRoutedEventArgs e)
@@ -500,14 +500,14 @@ public sealed partial class MainWindow : Window
         var menu = new MenuFlyout();
         if (row.Exists)
         {
-            var open = new MenuFlyoutItem { Text = "鎵撳紑" };
+            var open = new MenuFlyoutItem { Text = "打开" };
             open.Click += (_, _) => OpenPath(row.FullPath);
             menu.Items.Add(open);
         }
-        var pending = new MenuFlyoutItem { Text = "鍔犲叆寰呮墦鏍囩鍒楄〃" };
+        var pending = new MenuFlyoutItem { Text = "加入待打标签列表" };
         pending.Click += (_, _) => { _pendingPaths.Add(row.FullPath); EnterPending(); };
         menu.Items.Add(pending);
-        var remove = new MenuFlyoutItem { Text = "鍒犻櫎璁板綍" };
+        var remove = new MenuFlyoutItem { Text = "删除记录" };
         remove.Click += (_, _) => { _allRows.RemoveAll(x => x.FullPath == row.FullPath); SaveFiles(); RenderRows(); };
         menu.Items.Add(remove);
         menu.ShowAt(element, e.GetPosition(element));
@@ -519,9 +519,9 @@ public sealed partial class MainWindow : Window
     }
 
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => RenderRows();
-    private void Missing_Click(object sender, RoutedEventArgs e) { _missingOnly = !_missingOnly; MissingButton.Content = _missingOnly ? "鈿?鏄剧ず鍏ㄩ儴" : "鈿?缂哄け鏂囦欢"; RenderRows(); }
+    private void Missing_Click(object sender, RoutedEventArgs e) { _missingOnly = !_missingOnly; MissingButton.Content = _missingOnly ? "⚠ 显示全部" : "⚠ 缺失文件"; RenderRows(); }
     private void Mode_Click(object sender, RoutedEventArgs e) { _andMode = !_andMode; RenderRows(); }
-    private void ClearFilter_Click(object sender, RoutedEventArgs e) { _filters.Clear(); _batchTags.Clear(); _missingOnly = false; MissingButton.Content = "鈿?缂哄け鏂囦欢"; RenderRows(); }
+    private void ClearFilter_Click(object sender, RoutedEventArgs e) { _filters.Clear(); _batchTags.Clear(); _missingOnly = false; MissingButton.Content = "⚠ 缺失文件"; RenderRows(); }
     private void Refresh_Click(object sender, RoutedEventArgs e) => LoadData();
     private void Sort(string key) { if (_sort == key) _ascending = !_ascending; else { _sort = key; _ascending = true; } RenderRows(); }
     private void SortTags_Click(object sender, RoutedEventArgs e) => Sort("tags");
@@ -538,7 +538,7 @@ public sealed partial class MainWindow : Window
     private void ApplyTheme()
     {
         Root.RequestedTheme = _theme == 1 ? ElementTheme.Light : _theme == 2 ? ElementTheme.Dark : ElementTheme.Default;
-        ThemeButton.Content = _theme switch { 1 => "鑹插僵锛氭祬鑹?, 2 => "鑹插僵锛氭繁鑹?, _ => "鑹插僵锛氳嚜鍔? };
+        ThemeButton.Content = _theme switch { 1 => "色彩：浅色", 2 => "色彩：深色", _ => "色彩：自动" };
     }
     private void ReadThemePreference()
     {
@@ -561,15 +561,15 @@ public sealed partial class MainWindow : Window
             if (index >= 0) lines[index] = key; else lines.Add(key);
             AtomicWrite(configPath, string.Join("\n", lines) + "\n");
         }
-        catch (Exception ex) { DataStatus.Text = "鏃犳硶淇濆瓨閰嶈壊锛? + ex.Message; }
+        catch (Exception ex) { DataStatus.Text = "无法保存配色：" + ex.Message; }
     }
 
     private void OpenClassic_Click(object sender, RoutedEventArgs e)
     {
         var exe = Path.Combine(DataRoot, "NottMee_Tags.exe");
-        if (!File.Exists(exe)) { DataStatus.Text = "鏈壘鍒板悓鐩綍鐨?NottMee_Tags.exe锛涚粡鍏哥鐞嗗櫒鍙彁渚涙敞鍐屼笌楂樼骇缁存姢鍔熻兘"; return; }
+        if (!File.Exists(exe)) { DataStatus.Text = "未找到同目录的 NottMee_Tags.exe；经典管理器可提供注册与高级维护功能"; return; }
         try { Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = DataRoot, UseShellExecute = true }); }
-        catch (Exception ex) { DataStatus.Text = "鎵撳紑缁忓吀绠＄悊鍣ㄥけ璐ワ細" + ex.Message; }
+        catch (Exception ex) { DataStatus.Text = "打开经典管理器失败：" + ex.Message; }
     }
 
     private static void OpenPath(string path)
@@ -577,4 +577,3 @@ public sealed partial class MainWindow : Window
         try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); } catch { }
     }
 }
-
