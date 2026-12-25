@@ -70,7 +70,7 @@ jobs:
             /p:RuntimeIdentifier=win-x64 `
             /p:SelfContained=true `
             /p:WindowsAppSDKSelfContained=true `
-            /p:PublishDir=project/source/out/modern/
+            "/p:PublishDir=$([IO.Path]::GetFullPath('project/source/out/modern'))"
           if (!(Test-Path "project/source/out/modern/NottMee_Tags_Modern.exe")) {
             throw "WinUI manager EXE was not produced"
           }
