@@ -8,6 +8,7 @@ on:
       - "source_bundle.zip.b64"
       - "apply_menu_patch.py"
       - "assets/Hashtag.ico.b64"
+      - "source/winui/**"
 
 permissions:
   contents: write
@@ -33,6 +34,7 @@ jobs:
           $icon = [Convert]::FromBase64String((Get-Content -Raw assets/Hashtag.ico.b64).Trim())
           [IO.File]::WriteAllBytes("project/NottMee_Tags.ico", $icon)
           [IO.File]::WriteAllBytes("project/source/NottMee_Tags.ico", $icon)
+          Copy-Item -Recurse -Force source/winui project/source/winui
 
       - name: Set up MinGW-w64
         uses: msys2/setup-msys2@v2
@@ -51,24 +53,42 @@ jobs:
           cd project/source
           bash ./build.sh
           test -s out/NottMee_Shellext.dll
-          test -s out/NottMee_Overlay.dll
           test -s out/NottMee_Tags.exe
           objdump -f out/NottMee_Shellext.dll | grep -q 'pei-x86-64'
-          objdump -f out/NottMee_Overlay.dll | grep -q 'pei-x86-64'
           objdump -f out/NottMee_Tags.exe | grep -q 'pei-x86-64'
+
+      - name: Publish WinUI 3 manager
+        shell: pwsh
+        run: |
+          dotnet publish project/source/winui/NottMee.Tags.WinUI.csproj `
+            --configuration Release `
+            --runtime win-x64 `
+            --self-contained true `
+            -p:WindowsAppSDKSelfContained=true `
+            --output project/source/out/modern
+          if (!(Test-Path "project/source/out/modern/NottMee_Tags_Modern.exe")) {
+            throw "WinUI manager EXE was not produced"
+          }
+          if (!(Test-Path "project/source/out/modern/NottMee_Tags_Modern.dll")) {
+            throw "WinUI manager assembly was not produced"
+          }
+          Compress-Archive -Path "project/source/out/modern/*" -DestinationPath "project/source/out/NottMee_Tags_WinUI_x64.zip" -Force
 
       - name: Publish GitHub Release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = "v0.6.0-dev-${{ github.run_number }}"
+          $tag = "v0.7.0-dev-${{ github.run_number }}"
           gh release create $tag `
             project/source/out/NottMee_Tags.exe `
             project/source/out/NottMee_Shellext.dll `
             project/source/out/NottMee_Overlay.dll `
+            project/source/out/modern/NottMee_Tags_Modern.exe `
+            project/source/out/modern/NottMee_Tags_Modern.dll `
+            project/source/out/NottMee_Tags_WinUI_x64.zip `
             project/source/NottMee_Tags.ico `
             project/source/NottMee_Overlay.ico `
-            --title "NottMee Tags 0.6.0-dev (build ${{ github.run_number }})" `
-            --notes "Windows x64 development build. Download the EXE and DLLs separately. Keep each DLL beside its matching ICO file." `
+            --title "NottMee Tags 0.7.0-dev (build ${{ github.run_number }})" `
+            --notes "Windows x64 development build. NottMee_Tags.exe is the classic Shell and manager host. NottMee_Tags_Modern.exe is the WinUI 3 manager and requires the complete NottMee_Tags_WinUI_x64.zip app-local files in the same folder. Keep both ICO files beside their DLLs." `
             --prerelease

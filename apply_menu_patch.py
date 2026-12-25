@@ -118,17 +118,17 @@ print("Applied checked menu/icon edits to", cpp)
 # Update embedded Windows file/product version metadata.
 rc = root / "source" / "src" / "NottMee_Tags.rc"
 rct = rc.read_text(encoding="utf-8")
-for old, new in [
-    ("FILEVERSION 0,5,0,0", "FILEVERSION 0,6,0,0"),
-    ("PRODUCTVERSION 0,5,0,0", "PRODUCTVERSION 0,6,0,0"),
-    ('VALUE "FileVersion", "0.5.0"', 'VALUE "FileVersion", "0.6.0-dev"'),
-    ('VALUE "ProductVersion", "0.5.0"', 'VALUE "ProductVersion", "0.6.0-dev"'),
+for old, current, new in [
+    ("FILEVERSION 0,5,0,0", "FILEVERSION 0,6,0,0", "FILEVERSION 0,7,0,0"),
+    ("PRODUCTVERSION 0,5,0,0", "PRODUCTVERSION 0,6,0,0", "PRODUCTVERSION 0,7,0,0"),
+    ('VALUE "FileVersion", "0.5.0"', 'VALUE "FileVersion", "0.6.0-dev"', 'VALUE "FileVersion", "0.7.0-dev"'),
+    ('VALUE "ProductVersion", "0.5.0"', 'VALUE "ProductVersion", "0.6.0-dev"', 'VALUE "ProductVersion", "0.7.0-dev"'),
 ]:
-    if rct.count(old) == 1:
-        rct = rct.replace(old, new, 1)
-    elif rct.count(new) == 1:
-        pass  # The source bundle already carries this version update.
-    else:
-        raise SystemExit(f"{rc}: expected one old or new version field for {old!r}, found {rct.count(old)} old and {rct.count(new)} new")
+    if rct.count(new) == 1:
+        continue
+    found = rct.count(old) + rct.count(current)
+    if found != 1:
+        raise SystemExit(f"{rc}: expected one 0.5 or 0.6 source version field, found {found}")
+    rct = rct.replace(old, new, 1) if rct.count(old) else rct.replace(current, new, 1)
 rc.write_text(rct, encoding="utf-8", newline="")
-print("Embedded file/product version set to 0.6.0-dev")
+print("Embedded file/product version set to 0.7.0-dev")
