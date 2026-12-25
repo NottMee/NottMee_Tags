@@ -57,20 +57,20 @@ jobs:
           objdump -f out/NottMee_Shellext.dll | grep -q 'pei-x86-64'
           objdump -f out/NottMee_Tags.exe | grep -q 'pei-x86-64'
 
-      - name: Set up .NET SDK
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 8.0.x
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
 
       - name: Publish WinUI 3 manager
         shell: pwsh
         run: |
-          dotnet publish project/source/winui/NottMee.Tags.WinUI.csproj `
-            --configuration Release `
-            --runtime win-x64 `
-            --self-contained true `
-            -p:WindowsAppSDKSelfContained=true `
-            --output project/source/out/modern
+          msbuild project/source/winui/NottMee.Tags.WinUI.csproj `
+            /restore `
+            /t:Publish `
+            /p:Configuration=Release `
+            /p:RuntimeIdentifier=win-x64 `
+            /p:SelfContained=true `
+            /p:WindowsAppSDKSelfContained=true `
+            /p:PublishDir=project/source/out/modern/
           if (!(Test-Path "project/source/out/modern/NottMee_Tags_Modern.exe")) {
             throw "WinUI manager EXE was not produced"
           }
