@@ -71,6 +71,15 @@ jobs:
             /p:SelfContained=true `
             /p:WindowsAppSDKSelfContained=true `
             "/p:PublishDir=$([IO.Path]::GetFullPath('project/source/out/modern'))"
+          $appPri = Get-ChildItem "project/source/winui/bin/Release" -Recurse -Filter "NottMee_Tags_Modern.pri" |
+            Select-Object -First 1
+          if ($null -eq $appPri) {
+            throw "WinUI application PRI resource index was not generated"
+          }
+          Copy-Item $appPri.FullName "project/source/out/modern/NottMee_Tags_Modern.pri" -Force
+          if (!(Test-Path "project/source/out/modern/NottMee_Tags_Modern.pri")) {
+            throw "WinUI application PRI resource index was not copied beside the EXE"
+          }
           if (!(Test-Path "project/source/out/modern/NottMee_Tags_Modern.exe")) {
             throw "WinUI manager EXE was not produced"
           }
