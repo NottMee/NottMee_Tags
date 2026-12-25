@@ -95,7 +95,7 @@ jobs:
           cd project/source/out
           printf '101 RCDATA "NottMee_Tags_Modern_x64.zip"\n' > modern-launcher.rc
           windres modern-launcher.rc -o modern-launcher.res.o
-          g++ -std=c++17 -O2 -municode -mwindows -DLAUNCH_VERSION='L"v0.7.0-dev-${{ github.run_number }}"' ../../../source/winui-launcher/launcher.cpp modern-launcher.res.o -o NottMee_Tags_Modern.exe
+          g++ -std=c++17 -O2 -static -static-libgcc -static-libstdc++ -municode -mwindows -DLAUNCH_VERSION='L"v0.7.0-dev-${{ github.run_number }}"' ../../../source/winui-launcher/launcher.cpp modern-launcher.res.o -o NottMee_Tags_Modern.exe
           test -s NottMee_Tags_Modern.exe
           objdump -f NottMee_Tags_Modern.exe | grep -q 'pei-x86-64'
 
