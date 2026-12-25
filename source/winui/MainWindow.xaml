@@ -80,7 +80,7 @@
                 <Button Grid.Column="2" Content="澶у皬" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortSize_Click" ToolTipService.ToolTip="鎸夋枃浠跺ぇ灏忔帓搴忥紱鏂囦欢澶规樉绀轰负鏂囦欢澶? />
                 <Button Grid.Column="3" Content="淇敼鏃堕棿" Padding="0" Background="Transparent" Foreground="{ThemeResource SubtleText}" Click="SortModified_Click" ToolTipService.ToolTip="鎸変慨鏀规椂闂存帓搴? />
             </Grid>
-            <ListView x:Name="FileRows" Grid.Row="3" SelectionMode="Extended" IsItemClickEnabled="False" RightTapped="FileRows_RightTapped" Background="Transparent" BorderThickness="0">
+                <ListView x:Name="FileRows" Grid.Row="3" SelectionMode="Extended" IsItemClickEnabled="False" SelectionChanged="FileRows_SelectionChanged" RightTapped="FileRows_RightTapped" Background="Transparent" BorderThickness="0">
                 <ListView.ItemTemplate>
                     <DataTemplate>
                         <Border Padding="12,9" Margin="0,0,0,6" CornerRadius="8" Background="{ThemeResource CardBackground}" BorderBrush="{ThemeResource CardStroke}" BorderThickness="1" ToolTipService.ToolTip="{Binding FullPath}" DoubleTapped="FileRow_DoubleTapped">
@@ -97,7 +97,7 @@
                 </ListView.ItemTemplate>
             </ListView>
             <Grid Grid.Row="4" ColumnSpacing="8" RowSpacing="6">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <TextBlock x:Name="Footer" Text="宸叉爣绛?0 椤癸紝宸查€変腑 0 椤? Foreground="{ThemeResource SubtleText}" FontSize="12" VerticalAlignment="Center" />
                 <Button Grid.Column="1" x:Name="PendingButton" Content="寰呮墦鏍囩" Click="PendingView_Click" ToolTipService.ToolTip="鍒囨崲鍒板緟鎵撴爣绛炬枃浠跺垪琛? />
                 <Button Grid.Column="2" Content="鎵归噺鎵撴爣绛? Click="BatchAdd_Click" ToolTipService.ToolTip="灏嗗乏渚ч€変腑鐨勬爣绛惧啓鍏ュ彸渚ч€変腑鐨勬枃浠? />
@@ -105,6 +105,7 @@
                 <Button Grid.Column="4" Content="鎵弿鐩綍" Click="ScanFolder_Click" ToolTipService.ToolTip="鎵弿鎵€閫夌洰褰曞苟璁板綍宸叉湁 ADS 鏍囩鐨勬枃浠跺拰鐩綍" />
                 <Button Grid.Column="5" Content="閲嶆柊瀹氫綅" Click="Relocate_Click" ToolTipService.ToolTip="涓洪€変腑鐨勫け韪枃浠堕€夋嫨鏂颁綅缃? />
                 <Button Grid.Column="6" Content="鍒犻櫎璁板綍" Click="RemoveRecords_Click" ToolTipService.ToolTip="鍒犻櫎閫変腑鏂囦欢璺緞璁板綍锛涗笉鍒犻櫎鏂囦欢" />
+                <Button Grid.Column="7" Content="娓呯┖寰呮墦鏍囩" Click="ClearPending_Click" ToolTipService.ToolTip="娓呯┖鎵€鏈夊緟鎵撴爣绛鹃」鐩苟杩斿洖宸叉爣绛炬枃浠? />
             </Grid>
         </Grid>
     </Grid>
