@@ -50,9 +50,9 @@ jobs:
           export PATH="/tmp/nottmee-tools:$PATH"
           cd project/source
           bash ./build.sh
-          test -s out/NottMee_Tags.dll
+          test -s out/NottMee_Shellext.dll
           test -s out/NottMee_Tags.exe
-          objdump -f out/NottMee_Tags.dll | grep -q 'pei-x86-64'
+          objdump -f out/NottMee_Shellext.dll | grep -q 'pei-x86-64'
           objdump -f out/NottMee_Tags.exe | grep -q 'pei-x86-64'
 
       - name: Publish GitHub Release
@@ -63,7 +63,7 @@ jobs:
           $tag = "v0.6.0-dev-${{ github.run_number }}"
           gh release create $tag `
             project/source/out/NottMee_Tags.exe `
-            project/source/out/NottMee_Tags.dll `
+            project/source/out/NottMee_Shellext.dll `
             project/source/NottMee_Tags.ico `
             --title "NottMee Tags 0.6.0-dev (build ${{ github.run_number }})" `
             --notes "Windows x64 development build. Download the EXE, DLL and ICO as separate files. Keep the ICO beside the DLL." `
