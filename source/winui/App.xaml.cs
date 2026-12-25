@@ -26,7 +26,7 @@ public partial class App : Application
     {
         try
         {
-            _window = new MainWindow();
+            _window = new MainWindow(GetPendingFile(args.Arguments));
             _window.Activate();
         }
         catch (Exception ex)
@@ -34,6 +34,21 @@ public partial class App : Application
             WriteStartupError(ex);
             throw;
         }
+    }
+
+    private static string GetPendingFile(string arguments)
+    {
+        const string flag = "--open-list";
+        var index = arguments.IndexOf(flag, StringComparison.OrdinalIgnoreCase);
+        if (index < 0) return "";
+        var value = arguments[(index + flag.Length)..].TrimStart(' ', '\\t');
+        if (value.StartsWith("\\"", StringComparison.Ordinal))
+        {
+            var end = value.IndexOf('\\"', 1);
+            return end > 1 ? value[1..end] : "";
+        }
+        var space = value.IndexOfAny([' ', '\\t']);
+        return space < 0 ? value : value[..space];
     }
 
     private static void WriteStartupError(Exception exception)
