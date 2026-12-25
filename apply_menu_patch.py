@@ -124,8 +124,11 @@ for old, new in [
     ('VALUE "FileVersion", "0.5.0"', 'VALUE "FileVersion", "0.6.0-dev"'),
     ('VALUE "ProductVersion", "0.5.0"', 'VALUE "ProductVersion", "0.6.0-dev"'),
 ]:
-    if rct.count(old) != 1:
-        raise SystemExit(f"{rc}: expected exactly one version field {old!r}, found {rct.count(old)}")
-    rct = rct.replace(old, new, 1)
+    if rct.count(old) == 1:
+        rct = rct.replace(old, new, 1)
+    elif rct.count(new) == 1:
+        pass  # The source bundle already carries this version update.
+    else:
+        raise SystemExit(f"{rc}: expected one old or new version field for {old!r}, found {rct.count(old)} old and {rct.count(new)} new")
 rc.write_text(rct, encoding="utf-8", newline="")
 print("Embedded file/product version set to 0.6.0-dev")
