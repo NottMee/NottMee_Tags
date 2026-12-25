@@ -199,8 +199,9 @@ public sealed partial class MainWindow : Window
 
     private void TagList_ItemClick(object sender, ItemClickEventArgs e)
     {
-        if (e.ClickedItem is not TagItem tag || tag.Separator) return;
+        if (e.ClickedItem is not TagItem tag) return;
         _selectedTag = tag;
+        if (tag.Separator) return;
         TagInput.Text = tag.Emoji;
         HotkeyInput.Text = tag.AccessKey;
         if (_showPending)
@@ -252,7 +253,15 @@ public sealed partial class MainWindow : Window
     {
         var selected = _selectedTag;
         var replacement = TagInput.Text.Trim();
-        if (selected is null || selected.Separator || replacement.Length == 0 || replacement == selected.Emoji) return;
+        if (selected is null || selected.Separator || replacement.Length == 0) return;
+        if (replacement == selected.Emoji)
+        {
+            selected.AccessKey = HotkeyInput.Text.Trim();
+            TagList.ItemsSource = null;
+            TagList.ItemsSource = _tags;
+            SaveTags();
+            return;
+        }
         var dialog = new ContentDialog
         {
             Title = "纭鎵归噺淇敼鏍囩",
@@ -466,6 +475,20 @@ public sealed partial class MainWindow : Window
             SaveFiles();
         }
         RenderRows();
+    }
+
+    private void ClearPending_Click(object sender, RoutedEventArgs e)
+    {
+        _pendingPaths.Clear();
+        _batchTags.Clear();
+        _showPending = false;
+        FileRows.SelectedItems.Clear();
+        RenderRows();
+    }
+
+    private void FileRows_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        Footer.Text = $"{(_showPending ? "寰呮墦鏍囩" : "宸叉爣绛?)} {FileRows.Items.Count} 椤癸紝宸查€変腑 {FileRows.SelectedItems.Count} 椤?;
     }
 
     private void FileRows_RightTapped(object sender, RightTappedRoutedEventArgs e)
