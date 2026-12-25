@@ -41,13 +41,14 @@ public partial class App : Application
         const string flag = "--open-list";
         var index = arguments.IndexOf(flag, StringComparison.OrdinalIgnoreCase);
         if (index < 0) return "";
-        var value = arguments[(index + flag.Length)..].TrimStart(' ', '\\t');
-        if (value.StartsWith("\\"", StringComparison.Ordinal))
+        var value = arguments[(index + flag.Length)..].TrimStart(' ', (char)9);
+        var quoteStart = value.IndexOf('"');
+        if (quoteStart >= 0)
         {
-            var end = value.IndexOf('\\"', 1);
-            return end > 1 ? value[1..end] : "";
+            var quoteEnd = value.IndexOf('"', quoteStart + 1);
+            return quoteEnd > quoteStart ? value[(quoteStart + 1)..quoteEnd] : "";
         }
-        var space = value.IndexOfAny([' ', '\\t']);
+        var space = value.IndexOf(' ');
         return space < 0 ? value : value[..space];
     }
 
