@@ -57,6 +57,11 @@ jobs:
           objdump -f out/NottMee_Shellext.dll | grep -q 'pei-x86-64'
           objdump -f out/NottMee_Tags.exe | grep -q 'pei-x86-64'
 
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
       - name: Publish WinUI 3 manager
         shell: pwsh
         run: |
